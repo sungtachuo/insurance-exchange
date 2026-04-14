@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>保險商品資料交流平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0c0e12;
+      --surface:    #13161c;
+      --card:       #191d26;
+      --border:     #252a36;
+      --border-hi:  #3a4156;
+      --gold:       #c9a84c;
+      --gold-dim:   #8a6e30;
+      --text:       #e2e6f0;
+      --text-dim:   #7a8399;
+      --text-faint: #404660;
+      --green:      #3ecf8e;
+      --red:        #f85149;
+      --blue:       #58a6ff;
+      --orange:     #e8a045;
+      --radius:     10px;
+      --mono:       "DM Mono", monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: "Noto Sans TC", sans-serif; font-weight: 300;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Header */
+    header { border-bottom: 1px solid var(--border); padding: 0 clamp(1.5rem,5vw,4rem); position: relative; z-index: 10; }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 1.5rem; }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon { width: 36px; height: 36px; border: 1.5px solid var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1rem; }
+    .logo-text { font-family: "Playfair Display", serif; font-size: 1.15rem; letter-spacing: 0.04em; }
+    .logo-sub  { font-family: var(--mono); font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; }
+    .header-badge { font-family: var(--mono); font-size: 0.68rem; color: var(--gold-dim); border: 1px solid var(--gold-dim); border-radius: 20px; padding: 0.2rem 0.75rem; letter-spacing: 0.08em; }
+
+    /* Main layout */
+    main { max-width: 1100px; margin: 0 auto; padding: clamp(2rem,5vw,3.5rem) clamp(1.5rem,5vw,4rem); position: relative; z-index: 1; }
+    .hero { margin-bottom: 2.5rem; }
+    .hero h1 { font-family: "Playfair Display", serif; font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 700; line-height: 1.25; margin-bottom: 0.75rem; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.7; max-width: 540px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    /* Card */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; transition: border-color 0.2s; }
+    .card:hover { border-color: var(--border-hi); }
+    .card-title { font-size: 0.75rem; font-family: var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+    .card-title::before { content: ""; width: 16px; height: 1px; background: var(--gold); }
+
+    /* Upload zone */
+    .upload-zone { border: 1.5px dashed var(--border-hi); border-radius: var(--radius); padding: 1.75rem 1.5rem; text-align: center; cursor: pointer; transition: all 0.25s; position: relative; background: var(--surface); }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { font-size: 1.8rem; margin-bottom: 0.5rem; opacity: 0.5; }
+    .upload-zone h3 { font-size: 0.88rem; font-weight: 500; margin-bottom: 0.25rem; }
+    .upload-zone p  { font-size: 0.76rem; color: var(--text-dim); }
+
+    /* Fields */
+    .field-group { display: flex; flex-direction: column; gap: 0.7rem; }
+    .field-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .field label { display: flex; align-items: center; gap: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .req-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .field input, .field select {
+      width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 0.6rem 0.85rem; color: var(--text); font-size: 0.85rem;
+      font-family: "Noto Sans TC", sans-serif; outline: none; transition: border-color 0.2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a8399' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem;
+    }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .field input::placeholder { color: var(--text-faint); }
+    .field input.invalid, .field select.invalid { border-color: rgba(248,81,73,0.7) !important; }
+
+    /* Warning banner */
+    .warn-banner {
+      display: none; align-items: flex-start; gap: 0.75rem;
+      background: rgba(232,160,69,0.07); border: 1px solid rgba(232,160,69,0.35);
+      border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.9rem;
+    }
+    .warn-banner.show { display: flex; }
+    .warn-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+    .warn-body strong { display: block; font-size: 0.8rem; color: var(--orange); font-weight: 600; margin-bottom: 0.25rem; }
+    .warn-body p { font-size: 0.76rem; color: var(--orange); opacity: 0.85; line-height: 1.5; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.5rem; border-radius: 6px; font-family: "Noto Sans TC", sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.02em; }
+    .btn-primary { background: var(--gold); color: #0c0e12; width: 100%; margin-top: 1.1rem; }
+    .btn-primary:hover:not(:disabled) { background: #d9bc6e; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-hi); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Preview */
+    #preview-container { display: none; margin-top: 1rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    #preview-container img { width: 100%; display: block; max-height: 200px; object-fit: contain; background: var(--surface); }
+
+    /* Result panels */
+    .result-panel { background: var(--surface); border-radius: var(--radius); padding: 1.25rem; margin-top: 1.25rem; display: none; }
+    .result-panel.success { border: 1px solid rgba(62,207,142,0.4); }
+    .result-panel.error   { border: 1px solid rgba(248,81,73,0.4); }
+    .result-panel.info    { border: 1px solid var(--border); }
+    .result-panel.saved   { border: 1px solid rgba(88,166,255,0.4); }
+    .result-label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .result-panel.success .result-label { color: var(--green); }
+    .result-panel.error   .result-label { color: var(--red); }
+    .result-panel.saved   .result-label { color: var(--blue); }
+    .result-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px solid var(--border); gap: 1rem; }
+    .result-row:last-child { border-bottom: none; }
+    .result-key { font-size: 0.78rem; color: var(--text-dim); white-space: nowrap; flex-shrink: 0; }
+    .result-val { font-family: var(--mono); font-size: 0.82rem; color: var(--text); text-align: right; word-break: break-word; }
+    .result-message { font-size: 0.83rem; line-height: 1.6; }
+    .result-panel.success .result-message { color: var(--green); }
+    .result-panel.error   .result-message { color: var(--red); }
+    .result-panel.saved   .result-message { color: var(--blue); }
+
+    /* Status bar */
+    .status-bar { display: none; align-items: center; gap: 0.6rem; padding: 0.65rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-top: 1rem; font-size: 0.8rem; color: var(--text-dim); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
+    .status-dot.processing { background: var(--gold); animation: pulse 1s infinite; }
+    .status-dot.success    { background: var(--green); }
+    .status-dot.error      { background: var(--red); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* Confirmation Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 1.5rem; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border-hi); border-radius: 14px; padding: 2rem; max-width: 480px; width: 100%; box-shadow: 0 24px 64px rgba(0,0,0,0.55); animation: modalIn 0.2s ease; }
+    @keyframes modalIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+    .modal-title { font-family: "Playfair Display", serif; font-size: 1.1rem; margin-bottom: 0.35rem; }
+    .modal-subtitle { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem; }
+    .modal-section { background: var(--surface); border-radius: 8px; border: 1px solid var(--border); padding: 0.9rem 1rem; margin-bottom: 0.85rem; }
+    .modal-section-label { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.6rem; }
+    .modal-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.32rem 0; border-bottom: 1px solid var(--border); gap: 1rem; }
+    .modal-row:last-child { border-bottom: none; }
+    .modal-row-key { font-size: 0.78rem; color: var(--text-dim); flex-shrink: 0; }
+    .modal-row-val { font-family: var(--mono); font-size: 0.82rem; color: var(--text); text-align: right; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.4rem; }
+    .modal-actions .btn { flex: 1; margin-top: 0; }
+    .btn-confirm { background: var(--green); color: #0c0e12; }
+    .btn-confirm:hover:not(:disabled) { background: #54e6a8; transform: translateY(-1px); }
+    .btn-confirm:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-cancel  { background: transparent; border: 1px solid var(--border-hi); color: var(--text-dim); }
+    .btn-cancel:hover { border-color: var(--red); color: var(--red); }
+
+    /* Download section */
+    .download-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; }
+    .download-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 1.25rem; }
+    .stat-row { display: flex; gap: 1rem; margin-bottom: 1.25rem; }
+    .stat-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem 1rem; text-align: center; }
+    .stat-num { font-family: var(--mono); font-size: 1.4rem; color: var(--gold); font-weight: 500; }
+    .stat-label { font-size: 0.7rem; color: var(--text-faint); margin-top: 0.2rem; }
+
+    /* Rejected list */
+    .rejected-section { margin-top: 1.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; }
+    .rejected-list { list-style: none; margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 180px; overflow-y: auto; }
+    .rejected-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.6rem 0.85rem; background: var(--surface); border-radius: 6px; border: 1px solid rgba(248,81,73,0.2); }
+    .rejected-dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; flex-shrink: 0; margin-top: 0.35rem; }
+    .rejected-info { flex: 1; }
+    .rejected-name   { font-size: 0.78rem; font-family: var(--mono); color: var(--text); }
+    .rejected-reason { font-size: 0.72rem; color: var(--red); margin-top: 0.2rem; }
+    .rejected-empty  { font-size: 0.8rem; color: var(--text-faint); font-style: italic; }
+
+    /* Spinner */
+    .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(201,168,76,0.25); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+
+    footer { border-top: 1px solid var(--border); padding: 1.25rem clamp(1.5rem,5vw,4rem); margin-top: 2rem; position: relative; z-index: 1; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-faint); font-family: var(--mono); }
+  </style>
+</head>
+<body>
+
+<!-- ── 確認送出 Modal ──────────────────────────────────── -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title">確認送出資料</div>
+    <div class="modal-subtitle">請核對以下所有資訊，確認無誤後再儲存至資料庫</div>
+
+    <div class="modal-section">
+      <div class="modal-section-label">您填寫的資訊</div>
+      <div class="modal-row"><span class="modal-row-key">保險公司</span><span class="modal-row-val" id="m-company"></span></div>
+      <div class="modal-row"><span class="modal-row-key">業績月份</span><span class="modal-row-val" id="m-month"></span></div>
+      <div class="modal-row"><span class="modal-row-key">金額單位</span><span class="modal-row-val" id="m-unit"></span></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-label">AI 辨識結果</div>
+      <div class="modal-row"><span class="modal-row-key">商品名稱</span><span class="modal-row-val" id="m-product"></span></div>
+      <div class="modal-row"><span class="modal-row-key">繳費年期</span><span class="modal-row-val" id="m-term"></span></div>
+      <div class="modal-row"><span class="modal-row-key">保費</span>   <span class="modal-row-val" id="m-premium"></span></div>
+      <div class="modal-row"><span class="modal-row-key">幣別</span>   <span class="modal-row-val" id="m-currency"></span></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel"  id="modal-cancel">返回修改</button>
+      <button class="btn btn-confirm" id="modal-confirm">
+        <span id="modal-confirm-text">確認送出</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">◆</div>
+      <div>
+        <div class="logo-text">InsurHub</div>
+        <div class="logo-sub">同業資料交流平台</div>
+      </div>
+    </div>
+    <div class="header-badge">PEER EXCHANGE</div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>保險商品<span>資料</span>交流<br/>共享平台</h1>
+    <p>填寫基本資訊並上傳截圖，AI 自動辨識商品名稱、繳費年期及保費，彙整至共享資料庫。</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- ── 左欄：基本資訊 + 上傳 ─────────── -->
+    <div class="card">
+      <div class="card-title">基本資訊 ＆ 截圖上傳</div>
+
+      <div class="field-group">
+
+        <!-- 保險公司 + 業績月份（同列） -->
+        <div class="field-row">
+          <div class="field">
+            <label><span class="req-dot"></span>保險公司</label>
+            <select id="company-name">
+              <option value="" disabled selected>請選擇保險公司</option>
+              <option value="安達人壽">安達人壽</option>
+              <option value="保誠人壽">保誠人壽</option>
+              <option value="台灣人壽">台灣人壽</option>
+              <option value="富邦人壽">富邦人壽</option>
+              <option value="友邦人壽">友邦人壽</option>
+              <option value="南山人壽">南山人壽</option>
+              <option value="國泰人壽">國泰人壽</option>
+              <option value="新光人壽">新光人壽</option>
+              <option value="中國人壽">中國人壽</option>
+              <option value="遠雄人壽">遠雄人壽</option>
+              <option value="元大人壽">元大人壽</option>
+              <option value="凱基人壽">凱基人壽</option>
+              <option value="法巴人壽">法巴人壽</option>
+              <option value="安聯人壽">安聯人壽</option>
+              <option value="第一金人壽">第一金人壽</option>
+              <option value="合庫人壽">合庫人壽</option>
+              <option value="全球人壽">全球人壽</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span class="req-dot"></span>業績月份</label>
+            <select id="perf-month">
+              <option value="" disabled selected>請選擇月份</option>
+              <optgroup label="2027">
+                <option value="2027/01">2027 / 01</option>
+                <option value="2027/02">2027 / 02</option>
+                <option value="2027/03">2027 / 03</option>
+                <option value="2027/04">2027 / 04</option>
+                <option value="2027/05">2027 / 05</option>
+                <option value="2027/06">2027 / 06</option>
+                <option value="2027/07">2027 / 07</option>
+                <option value="2027/08">2027 / 08</option>
+                <option value="2027/09">2027 / 09</option>
+                <option value="2027/10">2027 / 10</option>
+                <option value="2027/11">2027 / 11</option>
+                <option value="2027/12">2027 / 12</option>
+              </optgroup>
+              <optgroup label="2026">
+                <option value="2026/01">2026 / 01</option>
+                <option value="2026/02">2026 / 02</option>
+                <option value="2026/03">2026 / 03</option>
+                <option value="2026/04">2026 / 04</option>
+                <option value="2026/05">2026 / 05</option>
+                <option value="2026/06">2026 / 06</option>
+                <option value="2026/07">2026 / 07</option>
+                <option value="2026/08">2026 / 08</option>
+                <option value="2026/09">2026 / 09</option>
+                <option value="2026/10">2026 / 10</option>
+                <option value="2026/11">2026 / 11</option>
+                <option value="2026/12">2026 / 12</option>
+              </optgroup>
+              <optgroup label="2025">
+                <option value="2025/01">2025 / 01</option>
+                <option value="2025/02">2025 / 02</option>
+                <option value="2025/03">2025 / 03</option>
+                <option value="2025/04">2025 / 04</option>
+                <option value="2025/05">2025 / 05</option>
+                <option value="2025/06">2025 / 06</option>
+                <option value="2025/07">2025 / 07</option>
+                <option value="2025/08">2025 / 08</option>
+                <option value="2025/09">2025 / 09</option>
+                <option value="2025/10">2025 / 10</option>
+                <option value="2025/11">2025 / 11</option>
+                <option value="2025/12">2025 / 12</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <!-- 金額單位 -->
+        <div class="field">
+          <label><span class="req-dot"></span>金額單位</label>
+          <select id="amount-unit">
+            <option value="" disabled selected>請選擇金額單位</option>
+            <option value="元">元</option>
+            <option value="千元">千元</option>
+            <option value="百萬元">百萬元</option>
+            <option value="億元">億元</option>
+          </select>
+        </div>
+
+        <!-- 截圖上傳 -->
+        <div class="field">
+          <label>截圖上傳</label>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/gif" />
+            <div class="upload-icon">📋</div>
+            <h3>拖曳或點擊上傳截圖</h3>
+            <p>支援 PNG、JPG、WEBP 格式</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 未填警告 -->
+      <div class="warn-banner" id="warn-banner">
+        <div class="warn-icon">⚠️</div>
+        <div class="warn-body">
+          <strong>請先完成以下必填欄位</strong>
+          <p id="warn-items"></p>
+        </div>
+      </div>
+
+      <!-- 圖片預覽 -->
+      <div id="preview-container">
+        <img id="preview-img" src="" alt="預覽" />
+      </div>
+
+      <button class="btn btn-primary" id="analyze-btn" disabled>
+        <span id="btn-text">請先填寫資訊並選擇圖片</span>
+      </button>
+
+      <div class="status-bar" id="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">準備中</span>
+      </div>
+    </div>
+
+    <!-- ── 右欄：辨識結果 ──────────────── -->
+    <div class="card">
+      <div class="card-title">辨識結果</div>
+
+      <div class="result-panel info" id="result-idle" style="display:flex;">
+        <p class="result-message" style="color:var(--text-faint);font-style:italic;font-size:0.82rem;">
+          請先填寫保險公司、業績月份及金額單位，再上傳截圖。<br/>
+          AI 辨識完成後，此區將顯示商品名稱、繳費年期及保費。
+        </p>
+      </div>
+
+      <div class="result-panel success" id="result-success">
+        <div class="result-label">✓ 辨識成功</div>
+        <div class="result-row"><span class="result-key">商品名稱</span><span class="result-val" id="r-product"></span></div>
+        <div class="result-row"><span class="result-key">繳費年期</span><span class="result-val" id="r-term"></span></div>
+        <div class="result-row"><span class="result-key">保費</span>   <span class="result-val" id="r-premium"></span></div>
+        <div class="result-row"><span class="result-key">幣別</span>   <span class="result-val" id="r-currency"></span></div>
+        <button class="btn btn-primary" id="save-btn" style="margin-top:1rem;">
+          確認並儲存至資料庫
+        </button>
+      </div>
+
+      <div class="result-panel error" id="result-error">
+        <div class="result-label">✗ 辨識失敗</div>
+        <p class="result-message" id="r-error-msg"></p>
+        <p id="r-error-hint" style="font-size:0.75rem;color:var(--text-dim);margin-top:0.75rem;display:none;"></p>
+      </div>
+
+      <div class="result-panel saved" id="result-saved">
+        <div class="result-label">✓ 已儲存</div>
+        <p class="result-message">資料已成功寫入資料庫，感謝您的貢獻！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 下載區塊 ────────────────────────────── -->
+  <div class="download-section">
+    <div class="card-title">資料庫下載</div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num" id="session-count">0</div>
+        <div class="stat-label">本次上傳筆數</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="rejected-count">0</div>
+        <div class="stat-label">拒絕筆數</div>
+      </div>
+    </div>
+    <p class="download-desc">
+      點擊下方按鈕可將資料庫中所有通過驗證的保險商品資料，匯出為 Excel 試算表檔案（.xlsx）。
+    </p>
+    <button class="btn btn-outline" id="download-btn">
+      <span>⬇</span>
+      <span id="dl-btn-text">下載完整資料庫（Excel）</span>
+    </button>
+  </div>
+
+  <!-- ── 拒絕清單 ──────────────────────────────── -->
+  <div class="rejected-section">
+    <div class="card-title">本次拒絕清單</div>
+    <ul class="rejected-list" id="rejected-list">
+      <li><span class="rejected-empty">目前無拒絕紀錄</span></li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>InsurHub · 同業資料交流平台</span>
+    <span>資料儲存於 Notion · AI 辨識由 Gemini 驅動</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

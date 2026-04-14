@@ -1,0 +1,18 @@
+{
+  "name": "insurance-exchange-site",
+  "version": "1.0.0",
+  "description": "同業交流平台 - 保險商品資料交流網站",
+  "main": "index.js",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Static site, no build step needed'"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.15",
+    "xlsx": "^0.18.5",
+    "node-fetch": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

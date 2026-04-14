@@ -1,0 +1,19 @@
+{
+	"geolocation": {
+		"data": {
+			"city": "Taipei",
+			"country": {
+				"code": "TW",
+				"name": "Taiwan"
+			},
+			"subdivision": {
+				"code": "TPE",
+				"name": "Taipei City"
+			},
+			"timezone": "Asia/Taipei",
+			"latitude": 25.053,
+			"longitude": 121.5259
+		},
+		"timestamp": 1776125358476
+	}
+}
