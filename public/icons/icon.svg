@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#C9A961"/><rect x="210" y="210" width="92" height="92" rx="12" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+<line x1="210" y1="256" x2="302" y2="256" stroke="#FFFFFF" stroke-width="10"/><line x1="256" y1="210" x2="256" y2="302" stroke="#FFFFFF" stroke-width="10"/>
+<path d="M150 236 A110 110 0 0 1 340 178" fill="none" stroke="#2C3E50" stroke-width="20" stroke-linecap="round"/>
+<polyline points="300,166 344,174 340,218" fill="none" stroke="#2C3E50" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M362 276 A110 110 0 0 1 172 334" fill="none" stroke="#2C3E50" stroke-width="20" stroke-linecap="round"/>
+<polyline points="212,346 168,338 172,294" fill="none" stroke="#2C3E50" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
